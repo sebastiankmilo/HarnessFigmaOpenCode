@@ -153,15 +153,20 @@ test.describe('hovers de la capa `hovers` (4518:2148)', () => {
     await expect(link).toHaveCSS('border-bottom-width', '0px');
   });
 
-  test('la card de La Materia Prima se pone #f0ece6 al hover', async ({ page }) => {
+  test('la card de La Materia Prima crece al hover como las de objetivos', async ({ page }) => {
     await page.goto('/index.html');
-    // `.articulos .tarjeta-articulo` (inicio.css) tiene la misma especificidad que
-    // `.tarjeta-articulo:hover` y va después: por eso el hover se comprobaba aquí.
+    // Ajustes 2026-12: las tarjetas de artículo dejan el par de fondos del
+    // frame `hovers` y adoptan el mismo gesto que las de objetivos (crecer un
+    // 2 %). El fondo se queda en el de la tarjeta.
     const card = page.locator('.tarjeta-articulo').nth(1);
     await card.scrollIntoViewIfNeeded();
+    const fondo = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
     await card.hover();
     await page.waitForTimeout(500);
-    await expect(card).toHaveCSS('background-color', 'rgb(240, 236, 230)');
+    const hover = await card.evaluate((el) => getComputedStyle(el).scale);
+    expect(hover).not.toBe('none');
+    expect(Number(hover.split(' ')[0])).toBeCloseTo(1.02, 2);
+    await expect(card).toHaveCSS('background-color', fondo);
   });
 
   test('los botones amarillos pasan a #ff4520 con rótulo #fdfcfa', async ({ page }) => {
@@ -185,12 +190,11 @@ test.describe('hovers de la capa `hovers` (4518:2148)', () => {
 
   test('el botón «Únete» del hero: stroke #ffcd00, rótulo #30250f y hover rojo', async ({ page }) => {
     await page.goto('/index.html');
-    // Instancia Figma `2325:3817` (107×47): stroke #ffcd00 por dentro,
-    // rótulo #30250f, padding 20/10 (hoy el texto mide 68 px y Figma 67,
-    // así que el ancho queda 108 frente a 107 — 1 px de métrica de fuente).
+    // Instancia Figma `2325:3817` (107×47): stroke #ffcd00 por dentro y
+    // rótulo #30250f. El borde mide 3 px desde los ajustes 2026-12.
     const btn = page.locator('.btn--outline');
     await expect(btn).toHaveCSS('color', 'rgb(48, 37, 15)');
-    await expect(btn).toHaveCSS('box-shadow', 'rgb(255, 205, 0) 0px 0px 0px 1px inset');
+    await expect(btn).toHaveCSS('box-shadow', 'rgb(255, 205, 0) 0px 0px 0px 3px inset');
     await expect(btn).toHaveCSS('padding-left', '20px');
     await expect(btn).toHaveCSS('border-radius', '0px');
     const box = await btn.boundingBox();
@@ -203,7 +207,7 @@ test.describe('hovers de la capa `hovers` (4518:2148)', () => {
     await page.waitForTimeout(500);
     await expect(btn).toHaveCSS('background-color', 'rgb(255, 69, 32)');
     await expect(btn).toHaveCSS('color', 'rgb(253, 252, 250)');
-    await expect(btn).toHaveCSS('box-shadow', 'rgb(255, 69, 32) 0px 0px 0px 1px inset');
+    await expect(btn).toHaveCSS('box-shadow', 'rgb(255, 69, 32) 0px 0px 0px 3px inset');
   });
 });
 
@@ -346,10 +350,23 @@ test.describe('diálogo de objetivos: texto por card', () => {
     await expect(page.locator('.dialog__body').first()).toHaveAttribute('data-i18n', 'inicio.goals.card-3.body-complete.0');
     await expect(page.locator('.dialog__title')).toHaveText(await cards.nth(2).locator('h3').textContent());
 
-    // El panel sigue midiendo 1024×604 de Figma: lo largo se desplaza dentro.
+    // El panel conserva el ancho de Figma (1024) y crece con el texto hasta el
+    // 90 % del alto; a partir de ahí se desplaza la modal entera, no el cuerpo
+    // (ajustes 2026-12).
     const panel = await page.locator('.dialog__panel').boundingBox();
     expect(panel.width).toBeGreaterThanOrEqual(1020);
-    expect(panel.height).toBeLessThanOrEqual(615);
+    const alto = page.viewportSize().height;
+    expect(panel.height).toBeLessThanOrEqual(alto * 0.9 + 1);
+    const cuerpos = await page.evaluate(() => {
+      const panel = document.querySelector('.dialog__panel');
+      const content = document.querySelector('.dialog__content');
+      return {
+        panelDesborda: panel.scrollHeight >= panel.clientHeight,
+        cuerpoDesborda: content.scrollHeight - content.clientHeight,
+      };
+    });
+    expect(cuerpos.panelDesborda).toBe(true);
+    expect(cuerpos.cuerpoDesborda).toBeLessThanOrEqual(1);
   });
 });
 

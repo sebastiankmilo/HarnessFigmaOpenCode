@@ -434,3 +434,40 @@ puntero.
 
 Duración y easing de estos estados: ver [§Animaciones y transiciones](#animaciones-y-transiciones)
 (`4649:2012`, 0,4 s `ease`). No tienen `reactions` propias en el prototipo.
+
+## Ajustes del PDF del cliente (2026-12-02)
+
+El equipo envió un PDF de correcciones sobre el sitio publicado
+(`chicoesquelet.github.io/vanguardia-colombiana`). Estos ajustes **modifican**
+lo descrito arriba y en las specs de componente; el detalle de cada uno vive en
+el CSS y en los tests, aquí queda el mapa para no volver a implementar lo
+anterior.
+
+| # | Ajuste pedido | Dónde queda |
+| --- | --- | --- |
+| 1 | Tracking del titular grande al 4 % y del resto de titulares al 2 % (en `em`, no en px) | `tokens.css` → `--tracking-display-hero*` (0.04em), `--tracking-display*` (0.02em) |
+| 2 | Párrafos en regular y antialiasing global | `main.css` → `body` (400 + `-webkit-font-smoothing`) |
+| 3 | Sin «faux bold» de Bebas Neue | `main.css` → `h1, h2, h3 { font-synthesis-weight: none }` |
+| 4 | «Aporta» y enlaces de idioma a 14,2 px con tracking del 12 % | `components.css` → `.site-nav__buttons .btn--dark`, `.site-nav__lang-*` |
+| 5 | Hover de los enlaces de idioma en café `#30250f` | `.site-nav__lang-btn:hover` |
+| 6 | Iconos sociales en SVG y en café `#30250f` | `assets/svg/icons/*.svg` (`fill`) |
+| 7 | Borde de 3 px en los botones «fantasma» | `--btn-outline-width`, `.btn--outline` |
+| 8 | La foto del héroe cubre todo el alto (sin franja antes del vídeo) | `inicio.css` → `.hero__media` (`height: 100%`, `cover`) |
+| 9 | Por encima de 1440: héroe en dos mitades iguales | `inicio.css` → `@media (min-width: 1449px)` |
+| 10 | Carrusel de objetivos por ventanas: 1 / 2 / 4 y sin dar la vuelta | `scripts/inicio.js` → `ventana()`, `irPagina()`, `render()` |
+| 11 | Carrusel con arrastre de dedo y de mouse (y sin abrir el modal al soltar) | `scripts/inicio.js` → `pointerdown/move/up`, `.objetivos__grid { touch-action: pan-y }` |
+| 12 | Sombra de las tarjetas de objetivos | `--shadow-card` |
+| 13 | Hover de las flechas del carrusel (se aclaran) | `.carousel__arrow:hover img` (opacidad 0,4) |
+| 14 | La modal se desplaza entera (no el cuerpo), sin alto fijo | `inicio.css` → `.dialog__panel` (`max-height: 90dvh`), `.dialog__content` sin scroll |
+| 15 | La modal se abre siempre desde arriba | `scripts/inicio.js` → `open()` (`panel.scrollTop = 0`) |
+| 16 | La página de fondo no se desplaza con la modal abierta | `main.css` → `html.uk-modal-page { overflow: hidden }` |
+| 17 | Tarjetas de artículo con su padding inferior de 32 px | `inicio.css` → `.tarjeta-articulo { min-height }` |
+| 18 | Hover de las tarjetas de artículo igual al de objetivos (crecer) | `inicio.css` → `.articulos .tarjeta-articulo:hover` (`scale: 1.02`) |
+| 19 | El correo de Únete es un enlace `mailto:` con el subrayado del diseño | `content/*.json` → `[correo](mailto:...)`, `.enlace-texto` |
+| 20 | Enlaces del footer con tracking del 12 % | `components.css` → `.site-footer__links` |
+| 21 | Botones de plataformas del footer iguales a los del nav | mismos SVG en café `#30250f` + `filter: #vc-red` al hover |
+
+**Pendiente de confirmar con el cliente:** el footer del diseño incluye
+`Política de privacidad` (frame `2335:1533`), pero la página no existe todavía y
+su texto sigue en `PENDIENTE` en `site/content/textos.md`. No se enlaza hasta
+tener la página y el texto legal.

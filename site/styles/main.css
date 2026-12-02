@@ -1,6 +1,8 @@
 /* Regular 400: es el peso del diseño (Figma `fontWeight: 400` en todo el
  * cuerpo). Sin esta cara el navegador elegía la 500 y el texto salía ~1,5 %
- * más ancho, partiendo una línea más por párrafo. */
+ * más ancho, partiendo una línea más por párrafo.
+ * La cara de 500 se retiró en los ajustes de 2026-12: nada la pedía y el
+ * párrafo del diseño es regular. */
 @font-face {
   font-family: "DM Sans";
   font-style: normal;
@@ -14,24 +16,6 @@
   font-family: "DM Sans";
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
-  src: url("../assets/fonts/dm-sans-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "DM Sans";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("../assets/fonts/dm-sans-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "DM Sans";
-  font-style: normal;
-  font-weight: 500;
   font-display: swap;
   src: url("../assets/fonts/dm-sans-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -89,6 +73,11 @@ body {
   line-height: var(--line-height-body);
   color: var(--color-text-primary);
   background: var(--color-surface-page);
+  /* Suavizado de fuentes (ajustes 2026-12): en macOS el texto se pintaba con
+   * subpíxel y el párrafo de 18 px se leía como si fuera medium. Antialiased
+   * lo devuelve al 400 del diseño y afina los cantos de Bebas Neue. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* El header es `position: fixed` y no ocupa sitio en el flujo: el documento
@@ -353,6 +342,13 @@ button {
   }
 }
 
+/* La página no se desplaza con la modal abierta (ajustes 2026-12): UIkit marca
+ * el `<html>` con `uk-modal-page`, pero sin uikit.css nadie apagaba el scroll y
+ * el documento de fondo seguía moviéndose por debajo del backdrop. */
+html.uk-modal-page {
+  overflow: hidden;
+}
+
 /* Fades de secciones al entrar en viewport (nota 4649:2018; reveal.js):
  * solo se marcan las secciones por debajo del primer viewport (sin
  * above-the-fold), así el JS añade la clase y no hay flash inicial. */
@@ -431,4 +427,8 @@ h3 {
   font-weight: var(--font-weight-regular);
   text-transform: uppercase;
   color: var(--color-heading-brown);
+  /* Bebas Neue solo trae la romana de 400: si algún estilo pidiera negrita, el
+   * navegador la engordaría por síntesis (el «faux bold» de los ajustes
+   * 2026-12). Aquí se le prohíbe sintetizar peso. */
+  font-synthesis-weight: none;
 }

@@ -1220,41 +1220,78 @@ test.describe('carruseles de inicio (nota 4649:2016)', () => {
     await expect(grid.locator('> li').first()).toHaveClass(/is-active/);
     await expect(controls.locator('[data-carousel-dot="0"]')).toHaveClass(/is-active/);
 
+    // Ajustes 2026-12: en escritorio avanza una ventana de 4, así que la
+    // quinta tarjeta pasa a ser la activa.
     await controls.locator('[data-carousel-next]').click();
 
+    await expect(grid.locator('> li').nth(4)).toHaveClass(/is-active/);
     await expect(grid.locator('> li').first()).not.toHaveClass(/is-active/);
-    await expect(grid.locator('> li').nth(1)).toHaveClass(/is-active/);
-    // `is-next` apunta al siguiente del índice activo (1 → 2)
-    await expect(grid.locator('> li').nth(2)).toHaveClass(/is-next/);
-    await expect(grid.locator('> li').nth(1)).not.toHaveClass(/is-next/);
+    // `is-next` apunta al siguiente del índice activo (5 → 6)
+    await expect(grid.locator('> li').nth(5)).toHaveClass(/is-next/);
+    await expect(grid.locator('> li').nth(4)).not.toHaveClass(/is-next/);
     await expect(controls.locator('[data-carousel-dot="0"]')).not.toHaveClass(/is-active/);
-    await expect(controls.locator('[data-carousel-dot="1"]')).toHaveClass(/is-active/);
-    await expect(controls.locator('[data-carousel-dot="1"]')).toHaveAttribute(
+    await expect(controls.locator('[data-carousel-dot="4"]')).toHaveClass(/is-active/);
+    await expect(controls.locator('[data-carousel-dot="4"]')).toHaveAttribute(
       'aria-current',
       'true'
     );
   });
 
-  test('la ventana mantiene 4 tarjetas con 6 objetivos', async ({ page }) => {
+  test('en escritorio avanza de 4 en 4 y la segunda ventana trae las restantes', async ({
+    page,
+  }) => {
     await page.goto('/index.html');
     const grid = page.locator('.objetivos__grid');
     const controls = page.locator('[data-carousel-controls="goals"]');
 
     await expect(grid.locator('> li')).toHaveCount(6);
     await expect(controls.locator('[data-carousel-dot]')).toHaveCount(6);
-    // En `lg` solo caben 4: los dos últimos quedan fuera de la ventana.
+    // Primera ventana: los cuatro primeros objetivos (Elevación, Iberofonía,
+    // Socialismo y Centralismo).
     await expect(grid.locator('> li:not(.is-out)')).toHaveCount(4);
-    await expect(grid.locator('> li.is-out')).toHaveCount(2);
+
+    await controls.locator('[data-carousel-next]').click();
+    // Segunda ventana: las restantes (Planificación y Sobre los hombros).
+    await expect(grid.locator('> li:not(.is-out)')).toHaveCount(2);
+    await expect(grid.locator('> li').nth(4)).not.toHaveClass(/is-out/);
+    await expect(grid.locator('> li').nth(5)).not.toHaveClass(/is-out/);
+    await expect(grid.locator('> li').nth(0)).toHaveClass(/is-out/);
+    await expect(grid.locator('> li').nth(3)).toHaveClass(/is-out/);
+
+    // Y vuelve a empezar.
+    await controls.locator('[data-carousel-next]').click();
+    await expect(grid.locator('> li:not(.is-out)')).toHaveCount(4);
+    await expect(grid.locator('> li').first()).toHaveClass(/is-active/);
+  });
+
+  test('la ventana no da la vuelta al saltar con un punto', async ({ page }) => {
+    await page.goto('/index.html');
+    const grid = page.locator('.objetivos__grid');
+    const controls = page.locator('[data-carousel-controls="goals"]');
 
     await controls.locator('[data-carousel-dot="5"]').click();
 
-    // Ventana que arrastra el final y el principio: 6, 1, 2, 3.
+    // Ajustes 2026-12: con el último objetivo activo solo queda la sexta
+    // tarjeta a la vista; antes la ventana arrastraba el final y el principio.
     await expect(grid.locator('> li').nth(5)).not.toHaveClass(/is-out/);
-    await expect(grid.locator('> li').nth(0)).not.toHaveClass(/is-out/);
-    await expect(grid.locator('> li').nth(3)).toHaveClass(/is-out/);
-    await expect(grid.locator('> li').nth(4)).toHaveClass(/is-out/);
+    await expect(grid.locator('> li').nth(0)).toHaveClass(/is-out/);
+    await expect(grid.locator('> li:not(.is-out)')).toHaveCount(1);
     await expect(grid.locator('> li').nth(5)).toHaveCSS('order', '0');
-    await expect(grid.locator('> li:not(.is-out)')).toHaveCount(4);
+  });
+
+  test('el arrastre con el mouse cambia de ventana y no abre el modal', async ({ page }) => {
+    await page.goto('/index.html');
+    const grid = page.locator('.objetivos__grid');
+    await grid.scrollIntoViewIfNeeded();
+    const caja = await grid.boundingBox();
+    await page.mouse.move(caja.x + caja.width * 0.6, caja.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(caja.x + caja.width * 0.6 - 260, caja.y + 60, { steps: 10 });
+    await page.mouse.up();
+
+    await expect(grid.locator('> li').nth(4)).toHaveClass(/is-active/);
+    await expect(grid.locator('> li:not(.is-out)')).toHaveCount(2);
+    await expect(page.locator('.dialog')).not.toHaveClass(/uk-open/);
   });
 });
 

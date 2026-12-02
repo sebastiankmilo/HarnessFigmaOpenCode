@@ -118,6 +118,8 @@
   height: var(--goal-card-height);
   padding: 0 0 var(--space-5);
   background: var(--color-surface-page);
+  /* Sombra del diseño que faltaba en el front (ajustes 2026-12). */
+  box-shadow: var(--shadow-card);
   cursor: pointer;
   /* La ficha se agranda un poco al pasar el cursor (decisión 2026-11-14). Se
    * anima la propiedad `scale` y no `transform` a propósito: el carrusel
@@ -125,6 +127,26 @@
    * se pelea con el deslizamiento. El fondo no cambia: el recuadro del texto
    * se teñía al pasar el cursor y el equipo lo quitó. */
   transition: scale var(--duracion-media) var(--curva-salida);
+}
+
+/* Carrusel con arrastre (dedo o mouse): el navegador se queda con el scroll
+ * vertical (`pan-y`) y el gesto horizontal lo maneja `inicio.js`. Durante el
+ * arrastre el cursor cambia y el hover de las tarjetas no se dispara. */
+.objetivos__grid {
+  touch-action: pan-y;
+}
+
+.objetivos__grid.is-arrastrando {
+  cursor: grabbing;
+}
+
+.objetivos__grid img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.objetivos__grid.is-arrastrando .tarjeta-objetivo {
+  scale: none;
 }
 
 /* Solo donde hay puntero: en táctil el hover se queda pegado tras el toque. */
@@ -231,6 +253,17 @@
   position: relative;
   background: var(--color-surface-page); /* `2392:4058` #fdfcfa */
   cursor: pointer;
+  /* Mismo gesto que las tarjetas de objetivos (ajustes 2026-12): la ficha
+   * crece un 2 % al pasar el cursor. Se anima `scale` y no `transform`.
+   * El fondo ya no cambia: el hover de la variante anterior teñía la ficha. */
+  transition: scale var(--duracion-media) var(--curva-salida);
+}
+
+/* Solo donde hay puntero: en táctil el hover se queda pegado tras el toque. */
+@media (hover: hover) {
+  .articulos .tarjeta-articulo:hover {
+    scale: 1.02;
+  }
 }
 
 /* Enlace de la card completa: la cubre sin alterar su layout ni su captura. */
@@ -299,6 +332,19 @@
 .carousel__arrow img {
   width: var(--icon-carousel-arrow);
   height: var(--icon-carousel-arrow);
+  transition: opacity var(--duracion-media) ease;
+}
+
+/* Hover de los controles del carrusel (capa `hovers` del diseño, ajustes
+ * 2026-12): la flecha se aclara al pasar el cursor o al enfocarla. */
+@media (hover: hover) {
+  .carousel__arrow:hover img {
+    opacity: 0.4;
+  }
+}
+
+.carousel__arrow:focus-visible img {
+  opacity: 0.4;
 }
 
 .carousel__dots {
@@ -360,8 +406,14 @@
 .dialog__panel {
   position: relative;
   width: calc(100% - var(--space-5));
-  max-height: 100%;
-  overflow: auto;
+  /* Reserva en `vh` para navegadores sin `dvh` (Safari < 15.4, Chrome < 108):
+   * allí `90dvh` no es válido y el panel se quedaría sin tope. */
+  max-height: 90vh;
+  max-height: var(--dialog-max-height);
+  overflow-y: auto;
+  /* El scroll no se contagia a la página cuando la modal llega al final
+   * (ajustes 2026-12). */
+  overscroll-behavior: contain;
   padding: var(--space-8) var(--space-3) var(--space-7);
   background: var(--color-surface);
   opacity: 0;
@@ -429,9 +481,10 @@
   margin-top: var(--space-4);
 }
 
-/* Modal de mobile (`2404:3499`): el frame medía 343×1095, pero el panel ocupa
- * el 90% del ancho y el 90% del alto del viewport. Título y CTA quedan fijos;
- * solo el cuerpo scrollea. El overlay no scrollea. */
+/* Modal de mobile (`2404:3499`): el panel ocupa el 90 % del ancho y crece con
+ * el texto hasta el 90 % del alto; a partir de ahí se desplaza la modal
+ * entera —título y botón incluidos—, no un bloque de texto con su propia
+ * barra (ajustes 2026-12). */
 @media (max-width: 767px) {
   .dialog.uk-flex {
     align-items: center;
@@ -442,10 +495,8 @@
     flex-direction: column;
     width: var(--dialog-panel-width-xs);
     max-width: var(--dialog-panel-width-xs);
-    height: var(--dialog-panel-height-xs);
-    max-height: var(--dialog-panel-height-xs);
+    max-height: var(--dialog-max-height);
     padding: var(--space-8) var(--space-3) var(--space-7);
-    overflow: hidden;
   }
 
   .dialog__close {
@@ -462,9 +513,7 @@
   }
 
   .dialog__content {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
+    flex: none;
     margin-top: var(--space-1);
   }
 
@@ -532,8 +581,12 @@
     background: none;
   }
 
+  /* La tarjeta mide 525 en el frame, pero el texto de los artículos es más
+   * largo que el del diseño y se salía por debajo del fondo blanco (quedaba
+   * sin su padding inferior de 32). Con `min-height` la tarjeta conserva los
+   * 525 cuando el texto cabe y crece con él cuando no (ajustes 2026-12). */
   .tarjeta-articulo {
-    height: var(--article-card-height);
+    min-height: var(--article-card-height);
   }
 
   .tarjeta-articulo h3 {
@@ -542,19 +595,16 @@
 }
 
 /* ── `sm` (768–1279) — modal de tablet (`4441:3492`) ───────────── *
- * Panel fijo 720×624 (como el de `lg`): título y CTA no se mueven; el
- * bloque de cuerpo tiene el alto restante y es el que scrollea si el texto
- * no cabe. El panel nunca crece con el contenido. */
+ * El panel ocupa el 90 % del ancho y crece con el texto hasta el 90 % del
+ * alto; si no cabe, se desplaza la modal completa (ajustes 2026-12). */
 @media (min-width: 768px) and (max-width: 1279px) {
   .dialog__panel {
     display: flex;
     flex-direction: column;
     width: var(--dialog-panel-width-sm);
     max-width: var(--dialog-panel-width-sm);
-    height: var(--dialog-panel-height-sm);
-    max-height: var(--dialog-panel-height-sm);
+    max-height: var(--dialog-max-height);
     padding: var(--space-8) var(--space-4) var(--space-7);
-    overflow: hidden;
   }
 
   .dialog__close {
@@ -565,10 +615,8 @@
   }
 
   .dialog__content {
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: none;
     margin-top: var(--space-1);
-    overflow-y: auto;
   }
 
   .dialog__cta {
@@ -591,16 +639,19 @@
   /* Media derecha 590×740 a sangre (`2325:3824` → `4329:2096`): 590 es el
    * 40,75 % del frame de 1448. El ancho se escribe como `min(590, 40,75 %)`
    * para que en el frame mida exactamente 590 y, por debajo, encoja con la
-   * ventana en vez de comerse el texto. El alto sale del mismo 590:740 con
-   * `aspect-ratio`, así el recorte de la foto no cambia al encoger. */
+   * ventana en vez de comerse el texto.
+   * El alto es el del héroe (`100 %`) y no el que saldría del ancho: entre
+   * 1280 y 1440 el texto ocupa más líneas, el héroe crece y la foto de
+   * proporción fija se quedaba corta, dejando una franja vacía antes del
+   * vídeo (ajustes 2026-12). Con `cover` la foto cubre siempre hasta abajo. */
   .hero__media {
     position: absolute;
     top: 0;
     right: 0;
     display: block;
     width: min(var(--hero-media-width), 40.75%);
-    aspect-ratio: var(--hero-media-ratio);
-    height: auto;
+    height: 100%;
+    aspect-ratio: auto;
     object-fit: cover;
   }
 
@@ -769,9 +820,11 @@
   }
 
   /* Diseño definitivo (objetivo-modal.md §2026-10-20): panel 1024×604,
-   * título Bebas Neue 41 (#53411e), botón #ffcd00 con hearts visibles */
+   * título Bebas Neue 41 (#53411e), botón #ffcd00 con hearts visibles.
+   * El mínimo cede en ventanas más bajas que el frame: si no, el panel no
+   * cabría en el viewport y la modal quedaría cortada por arriba. */
   .dialog__panel {
-    min-height: var(--dialog-panel-height);
+    min-height: min(var(--dialog-panel-height), var(--dialog-max-height));
     padding: var(--space-8) var(--space-7);
   }
 
@@ -786,11 +839,11 @@
     line-height: var(--line-height-lead); /* 30.96/18, medido en 2358:1146 */
   }
 
-  /* Cuerpo acotado al hueco de Figma: el desarrollo largo de cada objetivo
-   * se desplaza dentro en vez de estirar el panel más allá de 1024×604. */
+  /* Cuerpo sin tope propio: el panel es el que se desplaza cuando el texto no
+   * cabe (ajustes 2026-12). */
   .dialog__content {
-    max-height: var(--dialog-body-height);
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
   }
 
   .dialog__cta {
@@ -802,21 +855,12 @@
     background: var(--color-hover-accent);
   }
 
-  /* Hover de las tarjetas de artículo (nota 4649:2012, capa `hovers`
-     `4518:2257 ↔ 4518:2267`): par default `#fdfcfa` ↔ hover `#f0ece6`. El
-     selector lleva la sección (0,3,0) porque `inicio.css` declara
-     `.articulos .tarjeta-articulo` (0,2,0) más abajo y se lo comería un
-     `.tarjeta-articulo:hover` simple.
-     Las fichas de objetivos ya NO cambian de fondo al pasar el cursor
-     (decisión 2026-11-14): el recuadro del texto se teñía y el equipo lo quitó;
-     su hover es el crecimiento, que se declara arriba. */
-  .articulos .tarjeta-articulo:hover {
-    background: var(--color-card-hover);
-  }
-
-  /* Slideshow de tarjetas: transición sutil tipo jitter (nota 4649:2016) */
+  /* Hover de las tarjetas de artículo: desde 2026-12 es el mismo gesto que el
+   * de las de objetivos (crecer un 2 %), declarado en la base de
+   * `.tarjeta-articulo`. El par de fondos del frame `hovers` deja de usarse.
+   * Slideshow: transición sutil tipo jitter (nota 4649:2016). */
   .tarjeta-articulo {
-    transition: opacity 0.35s ease, background 0.4s ease;
+    transition: opacity 0.35s ease, scale var(--duracion-media) var(--curva-salida);
   }
 }
 
@@ -830,5 +874,30 @@
   /* La card de artículo mide 513 en `2392:4053`; el texto ya ocupa 208. */
   .tarjeta-articulo {
     min-height: var(--article-card-height-xs);
+  }
+}
+
+/* ── Más de 1440 px: héroe en dos mitades iguales ───────────────── *
+ * El frame de Figma mide 1448 y no preveía qué pasa por encima (ajustes
+ * 2026-12): el texto se quedaba pegado al centro del contenedor de 1448 y la
+ * foto a sangre en el borde derecho de la ventana, con un hueco enorme en
+ * medio. A partir de 1449 el héroe se parte en dos columnas iguales —texto a
+ * la izquierda, foto a la derecha— y la foto, al ocupar media ventana con el
+ * alto del héroe, se recorta en un formato casi cuadrado. El corte empieza en
+ * 1449 para no tocar el frame de 1448, que es el que comparan los tests. */
+@media (min-width: 1449px) {
+  .hero > .container {
+    width: 50%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: var(--space-7) var(--space-5);
+  }
+
+  .hero__media {
+    width: 50%;
+  }
+
+  .hero__text {
+    max-width: none;
   }
 }

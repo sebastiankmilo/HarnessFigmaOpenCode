@@ -167,19 +167,26 @@ export function expandLangSwitch(html, { seo, page, locale }) {
 }
 
 /**
- * Énfasis en línea del copy: `**texto**` → `<strong>` y `*texto*` → `<em>`.
+ * Énfasis y enlaces en línea del copy: `**texto**` → `<strong>`, `*texto*` →
+ * `<em>` y `[texto](mailto:correo)` → `<a class="enlace-texto">`.
  *
  * El resto del texto se escapa, así que un `&` o un `<` del catálogo no rompe
  * el DOM. La misma regla vive en `site/scripts/i18n.js` (runtime): lo que se ve
  * al cargar y lo que reescribe un cambio de idioma tienen que decir lo mismo.
  * El marcador no cruza saltos de línea ni envuelve espacios en los extremos: un
- * `*` suelto se queda literal.
+ * `*` suelto se queda literal. En los enlaces solo se aceptan `mailto:` y
+ * `http(s):` para que el catálogo no pueda inyectar otro esquema.
  */
 export function renderInline(text) {
   return String(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
+    .replace(
+      /\[([^\]\n]+)\]\((mailto:|https?:\/\/)([^)\s]+)\)/g,
+      (match, texto, esquema, resto) =>
+        `<a class="enlace-texto" href="${esquema}${resto}">${texto}</a>`
+    )
     .replace(
       /\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*|\*([^\s*](?:[^*\n]*[^\s*])?)\*/g,
       (match, negrita, cursiva) =>
