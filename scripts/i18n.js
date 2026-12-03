@@ -52,18 +52,28 @@
   }
 
   /**
-   * Énfasis en línea del copy: `**texto**` → `<strong>` y `*texto*` → `<em>`.
+   * Énfasis y enlaces en línea del copy: `**texto**` → `<strong>`, `*texto*`
+   * → `<em>` y `[texto](mailto:correo)` → `<a class="enlace-texto">`.
    *
    * Misma regla que el build (`scripts/build/pages.mjs`): el HTML servido ya
    * trae la etiqueta puesta, y esto la repone cuando el texto se reescribe en
    * runtime (cambio de idioma, diálogo de objetivos). Se escapa el resto para
-   * que un `&` o un `<` del catálogo no se convierta en markup.
+   * que un `&` o un `<` del catálogo no se convierta en markup. En los enlaces
+   * solo se aceptan `mailto:` y `http(s):`.
    */
   function conEnfasis(texto) {
     return String(texto)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
+      .replace(
+        /\[([^\]\n]+)\]\((mailto:|https?:\/\/)([^)\s]+)\)/g,
+        function (marcador, texto, esquema, resto) {
+          return (
+            '<a class="enlace-texto" href="' + esquema + resto + '">' + texto + "</a>"
+          );
+        }
+      )
       .replace(
         /\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*|\*([^\s*](?:[^*\n]*[^\s*])?)\*/g,
         function (marcador, negrita, cursiva) {
@@ -74,9 +84,10 @@
       );
   }
 
-  /** Pinta un texto del catálogo: plano, o con énfasis si lleva `*`. */
+  /** Pinta un texto del catálogo: plano, o con énfasis/enlaces si lleva `*` o `[`. */
   function ponerTexto(nodo, valor) {
-    if (String(valor).indexOf("*") === -1) {
+    var texto = String(valor);
+    if (texto.indexOf("*") === -1 && texto.indexOf("[") === -1) {
       nodo.textContent = valor;
     } else {
       nodo.innerHTML = conEnfasis(valor);

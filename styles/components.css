@@ -39,12 +39,12 @@
 }
 
 /* Botón «Únete» del hero (instancia Figma `2325:3817`, 107×47): stroke
- * `#ffcd00`, rótulo `#30250f`, esquinas rectas. El borde va por dentro
- * (1 px) igual que el stroke `INSIDE` de Figma. */
+ * `#ffcd00`, rótulo `#30250f`, esquinas rectas. El borde va por dentro, igual
+ * que el stroke `INSIDE` de Figma, y mide 3 px desde los ajustes de 2026-12. */
 .btn--outline {
   background: transparent;
   color: var(--color-text-brown);
-  box-shadow: inset 0 0 0 1px var(--color-button-fill);
+  box-shadow: inset 0 0 0 var(--btn-outline-width) var(--color-button-fill);
 }
 
 .btn--s {
@@ -56,6 +56,23 @@
   padding: var(--btn-padding-y-m) var(--btn-padding-x-m);
   font-size: var(--font-size-body-base);
   letter-spacing: var(--btn-tracking-m);
+}
+
+/* Enlace dentro del copy (el correo de Únete): negrita y subrayado de 1 px,
+ * como los enlaces del diseño (nota 4649:2013), con el rojo de acento del
+ * sistema. Antes era solo un `<strong>` y no se podía pulsar (ajustes
+ * 2026-12). */
+.enlace-texto {
+  font-weight: var(--font-weight-bold);
+  border-bottom: 1px solid var(--color-hover-accent);
+  padding-bottom: 0.015rem;
+  transition: color var(--duracion-media) ease,
+    border-color var(--duracion-media) ease;
+}
+
+.enlace-texto:hover,
+.enlace-texto:focus-visible {
+  color: var(--color-hover-accent);
 }
 
 /* ══ images (`components/images`) ══════════════════════════════════ */
@@ -343,16 +360,31 @@
   line-height: var(--line-height-body);
 }
 
+/* Selector ES/PT: 14,2 con tracking del 12 % en los tres breakpoints (ajustes
+ * 2026-12). Antes iba a 18 en la barra y a 16 en el overlay. */
 .site-nav__lang-btn,
 .site-nav__lang-sep {
-  font-size: var(--font-size-body-base);
+  font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-bold);
+  letter-spacing: var(--nav-link-tracking);
   line-height: var(--line-height-tight);
 }
 
 .site-nav__lang-btn {
   color: var(--color-lang-inactive);
   cursor: pointer;
+  transition: color var(--duracion-media) ease;
+}
+
+/* La barra «/» del selector va en el mismo café que los rótulos del nav. */
+.site-nav__lang-sep {
+  color: var(--color-text-brown);
+}
+
+/* El inactivo se tiñe de café oscuro al pasar el cursor (ajustes 2026-12). */
+.site-nav__lang-btn:hover,
+.site-nav__lang-btn:focus-visible {
+  color: var(--color-text-brown);
 }
 
 .site-nav__lang-btn.is-active {
@@ -498,6 +530,9 @@
 .site-nav__menu-buttons .btn--s {
   padding-block: var(--menu-btn-padding-y);
   padding-inline: var(--space-3);
+  /* Mismo cuerpo y tracking que el «Aporta» de la barra y que el selector de
+   * idioma del overlay (ajustes 2026-12). */
+  font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-black);
   letter-spacing: var(--menu-link-tracking);
   background: var(--color-button-fill);
@@ -594,7 +629,6 @@
 
   .site-nav__menu-lang .site-nav__lang-btn,
   .site-nav__menu-lang .site-nav__lang-sep {
-    font-size: var(--font-size-body-s);
     font-weight: var(--font-weight-black);
     letter-spacing: var(--menu-link-tracking);
     line-height: var(--line-height-body);
@@ -666,10 +700,15 @@
   }
 
   /* Botón «Aporta» del nav: relleno #ffcd00, texto #30250f (4518:2089);
-   * en hover el par del frame `hovers` (4518:2148) pasa a #ff4520 + #fdfcfa */
+   * en hover el par del frame `hovers` (4518:2148) pasa a #ff4520 + #fdfcfa.
+   * Rótulo a 14,2 con tracking del 12 %, igual que el selector de idioma
+   * (ajustes 2026-12). */
   .site-nav__buttons .btn--dark {
     background: var(--color-button-fill);
     color: var(--color-text-brown);
+    padding: var(--btn-padding-y-m) var(--btn-padding-x-m);
+    font-size: var(--font-size-body-xs);
+    letter-spacing: var(--nav-link-tracking);
   }
 
   .site-nav__buttons .btn--dark:hover {
@@ -763,14 +802,14 @@
   }
 }
 
-/* `lg`: los enlaces vuelven a una sola línea de 1384 (footer.md) y a la
-   métrica con la que los pares 1448 fueron aprobados */
+/* `lg`: los enlaces vuelven a una sola línea de 1384 (footer.md) y conservan
+   el tracking del 12 % de los ajustes 2026-12 */
 @media (min-width: 1280px) {
   .site-footer__links {
     max-width: none;
     font-size: var(--font-size-body-s);
     font-weight: var(--font-weight-bold);
-    letter-spacing: normal;
+    letter-spacing: var(--nav-link-tracking);
   }
 
   .site-footer__copyright {
@@ -907,7 +946,7 @@
   .btn--outline:hover {
     background: var(--color-hover-accent);
     color: var(--color-surface-page);
-    box-shadow: inset 0 0 0 1px var(--color-hover-accent);
+    box-shadow: inset 0 0 0 var(--btn-outline-width) var(--color-hover-accent);
   }
 
   /* Iconos de redes y logo del footer: `#30250f → #ff4520`

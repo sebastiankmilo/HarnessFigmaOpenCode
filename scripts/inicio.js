@@ -101,7 +101,21 @@
     // UIkit usa `target` para devolver el foco al cerrar. El disparador es el
     // <button> de la tarjeta y no el <li>: así el foco vuelve a un control real.
     modal.target = trigger || card;
-    modal.show();
+
+    // El panel se desplaza entero (no el texto), así que cada objetivo tiene
+    // que abrirse desde arriba: si el anterior se quedó a media lectura, el
+    // nuevo aparecía ya desplazado (ajustes 2026-12).
+    const panel = dialog.querySelector(".dialog__panel");
+    const reiniciarScroll = function () {
+      if (panel) panel.scrollTop = 0;
+      if (dialogContent) dialogContent.scrollTop = 0;
+    };
+
+    const apertura = modal.show();
+    reiniciarScroll();
+    if (apertura && typeof apertura.then === "function") {
+      apertura.then(reiniciarScroll);
+    }
   }
 
   // El disparador es un <button> real, así que ya emite `click` con Intro y
@@ -124,6 +138,15 @@
   var isTablet = window.matchMedia("(min-width: 768px) and (max-width: 1279px)");
   // Huecos de la grilla en `lg` (`grid-template-columns: repeat(4, 1fr)`).
   var VISIBLE_LG = 4;
+
+  /* Cuántas tarjetas caben a la vez en cada breakpoint: 1 en xs, 2 en sm y 4
+   * en lg. El carrusel avanza una ventana entera y no una tarjeta (ajustes
+   * 2026-12): en tablet de a dos y en escritorio de a cuatro. */
+  function ventana() {
+    if (isDesktop.matches) return VISIBLE_LG;
+    if (isTablet.matches) return 2;
+    return 1;
+  }
 
   /* Desplazamiento del carrusel: la misma duración y la misma curva que el
    * carrusel de la variante editorial, para que el gesto sea uno solo. */
@@ -200,18 +223,18 @@
           antes.set(item, item.getBoundingClientRect());
         });
       }
-      var nextIndex = (index + 1) % items.length;
       items.forEach(function (item, i) {
         item.classList.toggle("is-active", i === index);
-        // `is-next` alimenta la ventana de 2 tarjetas de `sm` (inicio.css)
-        item.classList.toggle("is-next", i === nextIndex);
-        // Ventana: en `lg` solo caben `VISIBLE_LG` tarjetas, así que con más
-        // items que huecos las que quedan fuera se ocultan (`is-out`) y las
-        // visibles se reordenan, también cuando la vuelta activa items de los
-        // extremos a la vez.
+        // `is-next` alimenta la ventana de 2 tarjetas de `sm` (inicio.css). No
+        // da la vuelta: en la última ventana queda una sola tarjeta a la vista.
+        item.classList.toggle("is-next", i === index + 1);
+        // Ventana de `lg`: solo caben `VISIBLE_LG` tarjetas a la vez y, al
+        // llegar a las últimas, las que faltan se ocultan en vez de dar la
+        // vuelta (así la segunda página enseña Planificación y Sobre los
+        // hombros, sin repetir las cuatro primeras).
         if (isDesktop.matches && items.length > VISIBLE_LG) {
-          var offset = ((i - index) % items.length + items.length) % items.length;
-          var inside = offset < VISIBLE_LG;
+          var offset = i - index;
+          var inside = offset >= 0 && offset < VISIBLE_LG;
           item.classList.toggle("is-out", !inside);
           item.style.order = inside ? String(offset) : "";
         } else {
@@ -254,7 +277,7 @@
         // el foco pasa a la del nuevo índice (interactions.md §Comportamiento).
         var pos = items.indexOf(focusedItem);
         var inWindow = isTablet.matches
-          ? pos === index || pos === (index + 1) % items.length
+          ? pos === index || pos === index + 1
           : pos === index;
         if (!inWindow) {
           items[index].focus();
@@ -262,15 +285,26 @@
       }
     }
 
+    /* Salto de una ventana completa: en xs de 1 en 1, en sm de 2 en 2 y en lg
+     * de 4 en 4 (ajustes 2026-12). La página actual sale del índice, así que
+     * también funciona después de saltar con un punto. */
+    function irPagina(direccion) {
+      var tam = ventana();
+      var total = Math.max(1, Math.ceil(items.length / tam));
+      var pagina = Math.floor(index / tam);
+      var destino = (pagina + direccion + total) % total;
+      goTo(destino * tam, direccion);
+    }
+
     if (prev) {
       prev.addEventListener("click", function () {
-        goTo(index - 1, -1);
+        irPagina(-1);
       });
     }
 
     if (next) {
       next.addEventListener("click", function () {
-        goTo(index + 1, 1);
+        irPagina(1);
       });
     }
 
@@ -280,13 +314,78 @@
       });
     });
 
+    /* Arrastre con el dedo y con el mouse («swap» en los ajustes 2026-12): el
+     * gesto mueve una ventana entera, igual que las flechas. `touch-action:
+     * pan-y` (inicio.css) deja el scroll vertical al navegador y el gesto
+     * horizontal al carrusel. */
+    var arrastre = null;
+    var suprimirClic = false;
+
+    grid.addEventListener("pointerdown", function (evento) {
+      if (evento.pointerType === "mouse" && evento.button !== 0) return;
+      arrastre = {
+        x: evento.clientX,
+        y: evento.clientY,
+        id: evento.pointerId,
+        horizontal: false,
+      };
+    });
+
+    grid.addEventListener("pointermove", function (evento) {
+      if (!arrastre || evento.pointerId !== arrastre.id) return;
+      var dx = evento.clientX - arrastre.x;
+      var dy = evento.clientY - arrastre.y;
+      if (!arrastre.horizontal && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        arrastre.horizontal = true;
+        grid.classList.add("is-arrastrando");
+        try {
+          grid.setPointerCapture(evento.pointerId);
+        } catch (error) {
+          // Sin captura el gesto sigue valiendo: el puntero está sobre la grilla.
+        }
+      }
+    });
+
+    function terminarArrastre(evento) {
+      if (!arrastre || evento.pointerId !== arrastre.id) return;
+      var dx = evento.clientX - arrastre.x;
+      var horizontal = arrastre.horizontal && Math.abs(dx) > 40;
+      arrastre = null;
+      grid.classList.remove("is-arrastrando");
+      if (!horizontal) return;
+      // El clic que cierra el arrastre no debe abrir el modal de la tarjeta.
+      suprimirClic = true;
+      window.setTimeout(function () {
+        suprimirClic = false;
+      }, 0);
+      irPagina(dx < 0 ? 1 : -1);
+    }
+
+    grid.addEventListener("pointerup", terminarArrastre);
+    grid.addEventListener("pointercancel", function () {
+      arrastre = null;
+      grid.classList.remove("is-arrastrando");
+    });
+
+    // En fase de captura: se come el clic antes de que llegue al disparador
+    // del modal que cubre la tarjeta.
+    grid.addEventListener(
+      "click",
+      function (evento) {
+        if (!suprimirClic) return;
+        evento.preventDefault();
+        evento.stopPropagation();
+      },
+      true
+    );
+
     function onKeydown(event) {
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        goTo(index - 1, -1);
+        irPagina(-1);
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        goTo(index + 1, 1);
+        irPagina(1);
       }
     }
 

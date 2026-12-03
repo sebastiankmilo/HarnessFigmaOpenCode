@@ -24,7 +24,6 @@
   --color-surface-white: #ffffff;      /* fondo blanco de secciones (programa: ejes y puntos) */
   --color-button-fill: #ffcd00;        /* relleno de components/buttons (Aporta, Nuestro programa) */
   --color-hover-accent: #ff4520;       /* hover de botones, subrayado de enlaces, enlace activo del índice */
-  --color-card-hover: #f0ece6;         /* hover de goal-card y container-and-card */
   --color-dot-active: #65543a;         /* punto activo del dotnav */
   --color-dot-inactive-new: #d7d2ca;   /* puntos inactivos del dotnav y bordes suaves */
   /* Filete inferior de la barra. NO viene del frame de Figma: se toma de la
@@ -57,21 +56,24 @@
   --font-family-base: "DM Sans", sans-serif;
   --font-family-display: "Bebas Neue", sans-serif; /* titulares del diseño definitivo (woff2 pendiente de vendorizar) */
 
-  /* Título del hero de inicio — Figma `encabezado-texto` (2325:3824), leído 2026-10-26 */
+  /* Título del hero de inicio — Figma `encabezado-texto` (2325:3824), leído 2026-10-26.
+   * El tracking se escribe en `em` (4 % del cuerpo) y no en px: es la proporción
+   * que pidió el equipo en los ajustes de 2026-12 y así el titular conserva el
+   * mismo 4 % al cambiar de tamaño. En el frame da los mismos 2,628 px. */
   --font-size-display-hero: 65.7px;
   --line-height-display-hero: 73.584px;
-  --tracking-display-hero: 2.628px;
-  --tracking-display: 0.92px;    /* letter-spacing de los titulares de sección a 46.1 (Bebas) */
+  --tracking-display-hero: 0.04em;
+  --tracking-display: 0.02em;   /* 2 % del cuerpo de los titulares de sección (0,92 px a 46,1) */
 
   /* Hero a 375 y 768 — `2392:3974` y `2408:1569` (leído 2026-10-26) */
   --font-size-display-hero-compact: 58.4px;
   --line-height-display-hero-compact: 65.408px;
-  --tracking-display-hero-compact: 2.336px;
+  --tracking-display-hero-compact: 0.04em; /* 4 % (2,336 px a 58,4) */
   /* Titulares de sección a 41 (Bebas) en xs/sm — `2392:3997`, `2408:1652` */
-  --tracking-display-compact: 0.82px;
+  --tracking-display-compact: 0.02em;
   /* Tracking de los títulos de goal-card/article-card a 32.4 (Bebas) —
-     `I2408:1656;4436:2786`, `I2392:4058;93:133` (letterSpacing 0.648) */
-  --tracking-card-display: 0.648px;
+     `I2408:1656;4436:2786`, `I2392:4058;93:133` (letterSpacing 0.648 = 2 %) */
+  --tracking-card-display: 0.02em;
   --ejes-body-height: 419px;     /* alto del párrafo de sección-ejes (`2328:4513`, 674×419) */
   --goal-card-height: 500px;        /* alto de la card de objetivo en xs/sm */
   --goal-card-height-lg: 615px;     /* alto en la grilla de `lg` (`2326:3937`, 322×615) */
@@ -142,8 +144,11 @@
   --nav-logo-lg: 96px;        /* logo del nav en 1448-lg */
   --nav-logo-reduced: 59px;   /* logo de la nav reducida (`logo-dorado` 4518:2002, 59×63; la barra mide 83) */
   --nav-gap-blocks: 28px;     /* gap entre bloques del right-nav (nav lg) */
-  --nav-link-tracking: 1.704px; /* letter-spacing de los enlaces del nav lg (14.2 Black) */
-  --menu-link-tracking: 1.92px; /* letter-spacing de los enlaces/rótulos del overlay sm (16 Black, `2424:979`) */
+  /* Tracking de rótulos (nav, «Aporta», enlaces del footer): 12 % del cuerpo,
+   * pedido en los ajustes de 2026-12. En el texto de 14,2 da los 1,704 px que
+   * medía Figma; a 16 da 1,92. */
+  --nav-link-tracking: 0.12em;
+  --menu-link-tracking: 0.12em; /* enlaces/rótulos del overlay sm (16 Black, `2424:979`) */
   --menu-btn-padding-y: 10px;   /* padding vertical del Aporta del overlay sm (`2424:994`, 44 = 24 + 2×10) */
   --menu-close-top-sm: 24px;  /* offset superior del icons/close (24×24) en el overlay de 1024-sm: `2424:1003` está a y=24 dentro de `2424:446` */
   --menu-close-right-sm: 16px;/* offset derecho: x=9688−8960=728 → 768−(728+24)=16 */
@@ -152,7 +157,10 @@
   --nav-underline-menu: 1px;  /* grosor del subrayado del enlace activo (menú móvil) */
   --btn-padding-x-m: 20px;    /* padding horizontal del botón size=m ((107-67)/2 y (266-226)/2 en Figma) */
   --btn-padding-y-m: 10px;    /* padding vertical del botón size=m (47 = lh 27 + 20) */
-  --btn-tracking-m: 2.16px;   /* letter-spacing del botón size=m (Figma `style.letterSpacing`) */
+  --btn-tracking-m: 0.12em;   /* letter-spacing del botón size=m: 12 % del cuerpo (2,16 px a 18) */
+  /* Borde de los botones «fantasma» (btn--outline): 3 px, pedido en los ajustes
+   * de 2026-12 (el frame lo dibuja con stroke `INSIDE` de 1). */
+  --btn-outline-width: 3px;
 
   /* ── Índice de puntos (`enlaces-puntos` / `enlace-punto`) ──────── */
   --indice-link-width: 290px;     /* ancho del enlace (290 dentro del marco de 322) */
@@ -162,19 +170,15 @@
 
   /* ── Objetivo-modal (`2358:932`) ──────────────────────────────── */
   --dialog-panel-height: 604px; /* alto mínimo del panel en `lg` (frame 1024×604) */
-  --dialog-body-height: 233px;  /* bloque de cuerpo `2358:1146` (896×233): hueco que
-                                   ocupa el desarrollo y, si desborda, su scroll */
-  /* Modal de tablet: el frame medía 720×624, pero desde 2026-11-03 el panel
-     ocupa el 90% del ancho y el 90% del alto del viewport; el cuerpo scrollea
-     si el texto no cabe. */
+  --dialog-max-height: 90dvh;   /* tope del panel: si el texto no cabe, se desplaza
+                                   la modal entera (ajustes 2026-12) */
+  /* Modal de tablet: el frame medía 720×624, pero el panel ocupa el 90 % del
+     ancho y crece con el texto hasta `--dialog-max-height`. */
   --dialog-panel-width-sm: 90%;
-  --dialog-panel-height-sm: 90%;
   --dialog-cta-width-sm: 266px;
-  /* Modal de mobile: el frame medía 343×1095, pero desde 2026-11-03 el panel
-     ocupa el 90% del ancho y el 90% del alto del viewport; el cuerpo scrollea
-     si el texto no cabe. */
+  /* Modal de mobile: el frame medía 343×1095, pero el panel ocupa el 90 % del
+     ancho y crece con el texto hasta `--dialog-max-height`. */
   --dialog-panel-width-xs: 90%;
-  --dialog-panel-height-xs: 90%;
   --dialog-cta-width-xs: 297px;
   --dialog-cta-height-xs: 54px;
   --dialog-cta-size-xs: 20.2px;
@@ -233,7 +237,6 @@
   --menu-content-width-xs: 343px; /* `.site-nav__menu-content` en xs */
   --menu-content-width: 736px;  /* `.site-nav__menu-content` en sm (`2424:974`, 736×709) */
   --hero-media-width: 590px;    /* `.hero__media` de inicio (lg) */
-  --hero-media-ratio: 590 / 740; /* proporción de la media del héroe (590×740 en el frame) */
   --hero-text-width: 792px;     /* `.hero__text` de inicio (lg) */
   --video-media-width: 1124px;  /* `.video-inicio__media` de inicio (lg) */
   --section-intro-width: 912px; /* `.section-intro` de inicio (lg) */
@@ -258,4 +261,11 @@
      buttons ni header-two-columns: el diseño usa esquinas rectas. */
   --radius-none: 0;
   --radius-circle: 50%; /* avatar de goal-card y puntos del dotnav (Ellipse) */
+
+  /* ── Sombras ─────────────────────────────────────────────────── */
+  /* Sombra de las tarjetas (objetivos y artículos): el diseño la dibuja y el
+   * front no la tenía (ajustes 2026-12). Es difusa y muy suave, marrón del
+   * sistema al 8–10 %, para que la tarjeta se separe del plano sin dibujar un
+   * borde. */
+  --shadow-card: 0 2px 4px rgba(48, 37, 15, 0.06), 0 18px 36px rgba(48, 37, 15, 0.1);
 }
