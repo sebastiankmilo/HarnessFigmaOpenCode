@@ -169,6 +169,23 @@ test.describe('hovers de la capa `hovers` (4518:2148)', () => {
     await expect(card).toHaveCSS('background-color', fondo);
   });
 
+  test('los puntos del carrusel se tiñen con el color del activo al hover', async ({ page }) => {
+    await page.goto('/index.html');
+    // Capa `hovers` `4518:2274`/`4518:2287`: el punto inactivo toma el color
+    // del punto activo (ajustes 2026-12). En `lg` ese color es #65543a.
+    const dot = page.locator('[data-carousel-controls="goals"] [data-carousel-dot="2"]');
+    await dot.scrollIntoViewIfNeeded();
+    const activo = await page
+      .locator('[data-carousel-controls="goals"] .carousel__dot.is-active')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(activo).toBe('rgb(101, 84, 58)');
+    await expect(dot).toHaveCSS('background-color', 'rgb(215, 210, 202)');
+
+    await dot.hover();
+    await page.waitForTimeout(600);
+    await expect(dot).toHaveCSS('background-color', activo);
+  });
+
   test('los botones amarillos pasan a #ff4520 con rótulo #fdfcfa', async ({ page }) => {
     await page.goto('/index.html');
     // Par del frame `hovers` 4518:2148: relleno #ffcd00 → #ff4520 y

@@ -362,9 +362,23 @@
   padding: 0;
   border-radius: var(--radius-circle);
   background: var(--color-dot-inactive-new);
+  transition: background-color var(--duracion-media) ease;
 }
 
 .carousel__dot.is-active {
+  background: var(--color-heading-brown);
+}
+
+/* Hover del dotnav (capa `hovers` `4518:2274`/`4518:2287`): el punto inactivo
+ * se tiñe con el color del activo. En táctil no se aplica para que no se
+ * quede pegado después del toque. */
+@media (hover: hover) {
+  .carousel__dot:hover {
+    background: var(--color-heading-brown);
+  }
+}
+
+.carousel__dot:focus-visible {
   background: var(--color-heading-brown);
 }
 
@@ -373,6 +387,16 @@
 }
 
 .articulos__pagination .carousel__dot.is-active {
+  background: var(--color-cta-default);
+}
+
+@media (hover: hover) {
+  .articulos__pagination .carousel__dot:hover {
+    background: var(--color-cta-default);
+  }
+}
+
+.articulos__pagination .carousel__dot:focus-visible {
   background: var(--color-cta-default);
 }
 
@@ -572,8 +596,19 @@
   }
 
   /* Punto activo de goals en sm: #65543a (`2408:1662`); el de «La Materia
-     Prima» sigue en #ceac57 por mayor especificidad de la regla base. */
+     Prima» sigue en #ceac57 por mayor especificidad de la regla base.
+     El hover del punto usa ese mismo color. */
   .carousel__dot.is-active {
+    background: var(--color-dot-active);
+  }
+
+  @media (hover: hover) {
+    .carousel__dot:hover {
+      background: var(--color-dot-active);
+    }
+  }
+
+  .carousel__dot:focus-visible {
     background: var(--color-dot-active);
   }
 

@@ -457,7 +457,7 @@ anterior.
 | 10 | Carrusel de objetivos por ventanas: 1 / 2 / 4 y sin dar la vuelta | `scripts/inicio.js` → `ventana()`, `irPagina()`, `render()` |
 | 11 | Carrusel con arrastre de dedo y de mouse (y sin abrir el modal al soltar) | `scripts/inicio.js` → `pointerdown/move/up`, `.objetivos__grid { touch-action: pan-y }` |
 | 12 | Sombra de las tarjetas de objetivos | `--shadow-card` |
-| 13 | Hover de las flechas del carrusel (se aclaran) | `.carousel__arrow:hover img` (opacidad 0,4) |
+| 13 | Hover de los controles del carrusel: la flecha se aclara y el punto inactivo se tiñe del color del activo | `.carousel__arrow:hover img` (opacidad 0,4), `.carousel__dot:hover` |
 | 14 | La modal se desplaza entera (no el cuerpo), sin alto fijo | `inicio.css` → `.dialog__panel` (`max-height: 90dvh`), `.dialog__content` sin scroll |
 | 15 | La modal se abre siempre desde arriba | `scripts/inicio.js` → `open()` (`panel.scrollTop = 0`) |
 | 16 | La página de fondo no se desplaza con la modal abierta | `main.css` → `html.uk-modal-page { overflow: hidden }` |
