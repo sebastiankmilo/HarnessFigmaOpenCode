@@ -530,6 +530,9 @@
 .site-nav__menu-buttons .btn--s {
   padding-block: var(--menu-btn-padding-y);
   padding-inline: var(--space-3);
+  /* Mismo cuerpo y tracking que el «Aporta» de la barra y que el selector de
+   * idioma del overlay (ajustes 2026-12). */
+  font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-black);
   letter-spacing: var(--menu-link-tracking);
   background: var(--color-button-fill);
