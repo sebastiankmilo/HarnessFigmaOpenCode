@@ -467,7 +467,7 @@ anterior.
 | 20 | Enlaces del footer con tracking del 12 % | `components.css` → `.site-footer__links` |
 | 21 | Botones de plataformas del footer iguales a los del nav | mismos SVG en café `#30250f` + `filter: #vc-red` al hover |
 
-**Pendiente de confirmar con el cliente:** el footer del diseño incluye
-`Política de privacidad` (frame `2335:1533`), pero la página no existe todavía y
-su texto sigue en `PENDIENTE` en `site/content/textos.md`. No se enlaza hasta
-tener la página y el texto legal.
+**Descartado (2026-12-02):** el footer del diseño incluye `Política de
+privacidad` (frame `2335:1533`), pero el cliente confirmó que **esa página ya no
+va**. El footer no la enlaza y no se crea `politica-de-privacidad.html`; la spec
+`pages/politica-de-privacidad.md` queda sin implementar a propósito.
