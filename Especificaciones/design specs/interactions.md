@@ -453,7 +453,7 @@ anterior.
 | 6 | Iconos sociales en SVG y en café `#30250f` | `assets/svg/icons/*.svg` (`fill`) |
 | 7 | Borde de 3 px en los botones «fantasma» | `--btn-outline-width`, `.btn--outline` |
 | 8 | La foto del héroe cubre todo el alto (sin franja antes del vídeo) | `inicio.css` → `.hero__media` (`height: 100%`, `cover`) |
-| 9 | Por encima de 1440: héroe en dos mitades iguales | `inicio.css` → `@media (min-width: 1449px)` |
+| 9 | Por encima de 1440: héroe en dos mitades iguales, con alto mínimo `min(50vw, 80dvh)` para que la foto no acabe en franja y el texto centrado en ese alto | `inicio.css` → `@media (min-width: 1449px)` |
 | 10 | Carrusel de objetivos por ventanas: 1 / 2 / 4 y sin dar la vuelta | `scripts/inicio.js` → `ventana()`, `irPagina()`, `render()` |
 | 11 | Carrusel con arrastre de dedo y de mouse (y sin abrir el modal al soltar) | `scripts/inicio.js` → `pointerdown/move/up`, `.objetivos__grid { touch-action: pan-y }` |
 | 12 | Sombra de las tarjetas de objetivos | `--shadow-card` |

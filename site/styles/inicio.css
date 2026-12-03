@@ -921,6 +921,18 @@
  * alto del héroe, se recorta en un formato casi cuadrado. El corte empieza en
  * 1449 para no tocar el frame de 1448, que es el que comparan los tests. */
 @media (min-width: 1449px) {
+  /* El alto mínimo es el que mantiene la foto en un formato apaisado, no en
+   * una franja: media ventana de ancho y hasta un 80 % del alto. En 1920 la
+   * foto queda 960×864 (1,11) y en 3200×1100 1600×880 (1,82); sin este mínimo,
+   * en una pantalla muy ancha el héroe se quedaba en ~600 y la foto pasaba de
+   * 2,6:1. El texto se centra en ese alto para que el bloque no quede pegado
+   * arriba con un vacío debajo. */
+  .hero {
+    display: flex;
+    align-items: center;
+    min-height: min(50vw, 80dvh);
+  }
+
   .hero > .container {
     width: 50%;
     max-width: none;
